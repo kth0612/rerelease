@@ -174,6 +174,23 @@
   .suggestions button:active, .suggestions button:hover { background: var(--soft); }
   .backdrop { position: fixed; inset: 0; z-index: 20; background: var(--scrim); }
   footer { display: grid; gap: 6px; padding-top: 28px; margin-top: 36px; border-top: 1px solid var(--line); }
+  /* 일정 카드에서는 기사 출처 링크를 감춰 깔끔하게 보임 */
+  .card .src { display: none; }
+  /* 오른쪽 위 ☰ 버튼과 옆에서 나오는 설정 창 */
+  .menu-btn { flex: none; display: grid; place-content: center; gap: 4px; width: 40px; height: 40px; border-radius: 10px; cursor: pointer; }
+  .menu-btn span { display: block; width: 20px; height: 2px; background: var(--fg); border-radius: 2px; }
+  .menu-btn:hover { background: var(--soft); }
+  #menu-open:focus-visible ~ header .menu-btn { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (min-width: 900px) { .menu-btn { order: 4; } }
+  .scrim { position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, 0.5); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); opacity: 0; pointer-events: none; transition: opacity 0.25s ease; }
+  #menu-open:checked ~ .scrim { opacity: 1; pointer-events: auto; }
+  .drawer { position: fixed; top: 0; right: 0; bottom: 0; z-index: 50; width: min(420px, max(50vw, 270px)); padding: calc(16px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 22px; overflow-y: auto; background: rgba(23, 26, 32, 0.96); border-left: 1px solid var(--line); box-shadow: -12px 0 40px rgba(0, 0, 0, 0.5); transform: translateX(105%); visibility: hidden; transition: transform 0.28s ease, visibility 0s linear 0.28s; }
+  #menu-open:checked ~ .drawer { transform: none; visibility: visible; transition: transform 0.28s ease, visibility 0s; }
+  .drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .drawer-close { display: grid; place-items: center; width: 36px; height: 36px; font-size: 16px; background: var(--soft); border-radius: 999px; cursor: pointer; }
+  .drawer-group h3 { margin: 0 0 10px; color: var(--muted); font-size: 14px; }
+  .drawer .pill { min-height: 40px; padding: 8px 16px; }
+  @media (prefers-reduced-motion: reduce) { .scrim, .drawer { transition: none; } }
   :is(a, button, input, label):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .card:target, .row:target { outline: 2px solid var(--accent); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) { .poster, .hero-dots button { transition: none; } .tile:hover .poster { transform: none; } }
@@ -183,19 +200,29 @@
 <input type="radio" name="tab" class="tab-box" id="tab-home" checked aria-label="홈">
 <input type="radio" name="tab" class="tab-box" id="tab-board" aria-label="재개봉 일정">
 <input type="radio" name="tab" class="tab-box" id="tab-ott" aria-label="OTT 일정">
-<input type="radio" name="tab" class="tab-box" id="tab-watch" aria-label="찜과 설정">
+<input type="radio" name="tab" class="tab-box" id="tab-watch" aria-label="찜">
+<input type="checkbox" class="tab-box" id="menu-open" aria-label="보기 설정 열기">
 <header>
   <div class="inner bar">
     <h1 class="logo">이번엔 꼭 <b>보자</b></h1>
-    <small class="updated">갱신 11.29 01:28</small>
+    <small class="updated">갱신 11.29 01:32</small>
+    <label for="menu-open" class="menu-btn" title="보기 설정"><span></span><span></span><span></span></label>
     <nav class="tabs" aria-label="메뉴">
       <label for="tab-home">홈</label>
       <label for="tab-board">재개봉<span id="board-count">28</span></label>
       <label for="tab-ott">OTT<span id="ott-count">8</span></label>
-      <label for="tab-watch">찜·설정<span id="watch-count" class="js-only" hidden>0</span></label>
+      <label for="tab-watch">찜<span id="watch-count" class="js-only" hidden>0</span></label>
     </nav>
   </div>
 </header>
+<label for="menu-open" class="scrim" aria-hidden="true"></label>
+<aside class="drawer" aria-label="보기 설정">
+  <div class="drawer-head"><h2>보기 설정</h2><label for="menu-open" class="drawer-close" title="닫기">✕</label></div>
+  <p class="note">보고 싶은 영화관과 OTT만 켜 두세요. 끈 항목은 모든 화면에서 숨깁니다. 이 기기에 저장됩니다.</p>
+  <div class="drawer-group"><h3>영화관</h3><div class="pills" id="theater-toggles"></div></div>
+  <div class="drawer-group"><h3>OTT</h3><div class="pills" id="ott-toggles"></div></div>
+  <p class="empty" id="drawer-nojs">설정은 크롬이나 사파리로 열면 쓸 수 있습니다. <a href="https://kth0612.github.io/rerelease/" target="_blank" rel="noopener">최신 페이지 열기</a></p>
+</aside>
 <div id="backdrop" class="backdrop" hidden></div>
 
 <main class="inner">
@@ -251,14 +278,6 @@
       </div>
       <div id="watch-list" class="grid-list js-only" hidden></div>
       <p class="empty" id="watch-nojs">찜과 검색은 크롬이나 사파리로 열면 쓸 수 있습니다.</p>
-    </section>
-    <section id="settings" class="js-only" hidden>
-      <h2>보기 설정</h2>
-      <p class="note">눌러서 켜고 끕니다. 끈 항목은 모든 목록에서 숨깁니다.</p>
-      <div class="settings">
-        <div><b>영화관</b><div class="pills" id="theater-toggles"></div></div>
-        <div><b>OTT</b><div class="pills" id="ott-toggles"></div></div>
-      </div>
     </section>
   </div>
 
@@ -682,6 +701,17 @@
   document.querySelectorAll(".js-only").forEach((node) => { node.hidden = false; });
   byId("nojs-note").hidden = true;
   byId("watch-nojs").hidden = true;
+  byId("drawer-nojs").hidden = true;
+  // 설정 창이 열려 있는 동안 뒤 화면이 같이 움직이지 않게 하고, Esc로 닫게 함
+  byId("menu-open").addEventListener("change", () => {
+    document.body.style.overflow = byId("menu-open").checked ? "hidden" : "";
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && byId("menu-open").checked) {
+      byId("menu-open").checked = false;
+      document.body.style.overflow = "";
+    }
+  });
   startHero();
 </script>
 </body>

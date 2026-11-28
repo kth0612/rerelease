@@ -51,8 +51,8 @@
     .updated { order: 3; }
   }
   main { padding-top: 0; padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
-  .view { gap: 32px; padding-top: 20px; }
-  section { display: grid; gap: 12px; min-width: 0; }
+  .view { grid-template-columns: minmax(0, 1fr); gap: 32px; padding-top: 20px; }
+  section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
   .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
   h2 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
   h2 span { margin-left: 6px; color: var(--muted); font-size: 14px; font-weight: 600; }
@@ -123,7 +123,7 @@
   .tile:hover .poster { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5); }
   .tile:active .poster { transform: scale(0.97); }
   /* 일정 카드: 넓은 화면에서는 여러 칸으로 나눠 한눈에 봄 */
-  .grid-list { display: grid; align-items: start; gap: 12px; }
+  .grid-list { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 12px; }
   @media (min-width: 760px) { .grid-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (min-width: 1100px) { .grid-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   .card, .row { min-width: 0; padding: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
@@ -165,8 +165,9 @@
   .settings { display: grid; gap: 12px; padding: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
   .settings b { display: block; margin-bottom: 6px; color: var(--muted); font-size: 13px; }
   .search { position: relative; z-index: 25; }
-  #add-form { display: flex; gap: 8px; }
-  #search-input { flex: 1; min-width: 0; padding: 12px 18px; font: inherit; font-size: 16px; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; }
+  .search { min-width: 0; }
+  #add-form { display: flex; gap: 8px; min-width: 0; }
+  #search-input { flex: 1 1 0; width: 100%; min-width: 0; padding: 12px 18px; font: inherit; font-size: 16px; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; }
   #search-input:focus { border-color: var(--accent); outline: none; }
   .primary { padding: 10px 20px; font-size: 15px; font-weight: 700; color: var(--on-accent); background: var(--accent); border: 0; border-radius: 999px; }
   .suggestions { position: absolute; z-index: 25; top: calc(100% + 6px); left: 0; right: 0; display: grid; padding: 6px; max-height: 55vh; overflow-y: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
@@ -205,7 +206,7 @@
 <header>
   <div class="inner bar">
     <h1 class="logo">이번엔 꼭 <b>보자</b></h1>
-    <small class="updated">갱신 11.29 01:32</small>
+    <small class="updated">갱신 11.29 01:52</small>
     <label for="menu-open" class="menu-btn" title="보기 설정"><span></span><span></span><span></span></label>
     <nav class="tabs" aria-label="메뉴">
       <label for="tab-home">홈</label>

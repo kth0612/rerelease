@@ -79,6 +79,18 @@
   .hero-dots { position: absolute; z-index: 2; left: 0; right: 0; bottom: 12px; display: flex; justify-content: center; gap: 6px; }
   .hero-dots > * { width: 7px; height: 7px; padding: 0; background: rgba(255, 255, 255, 0.45); border: 0; border-radius: 999px; transition: width 220ms ease, background 220ms ease; }
   .hero-dots > [aria-current="true"] { width: 20px; background: #fff; }
+  /* 대표 화면 양쪽 끝 넘김 영역: 평소엔 안 보이고 마우스를 올리면 화살표가 살짝 뜸 */
+  .hero-nav { display: none; }
+  @media (hover: hover) and (pointer: fine) {
+    .hero-nav { position: absolute; z-index: 3; top: 0; bottom: 0; display: flex; align-items: center; width: 7%; min-width: 56px; padding: 0 16px; color: #fff; background: transparent; border: 0; opacity: 0; transition: opacity 0.2s ease, background 0.2s ease; }
+    .hero-nav.prev { left: 0; justify-content: flex-start; }
+    .hero-nav.next { right: 0; justify-content: flex-end; }
+    .hero-nav span { display: grid; place-items: center; width: 40px; height: 40px; padding-bottom: 3px; font-size: 30px; line-height: 1; background: rgba(0, 0, 0, 0.45); border-radius: 999px; }
+    .hero:hover .hero-nav { opacity: 0.35; }
+    .hero .hero-nav:hover, .hero-nav:focus-visible { opacity: 1; }
+    .hero-nav.prev:hover { background: linear-gradient(90deg, rgba(0, 0, 0, 0.45), transparent); }
+    .hero-nav.next:hover { background: linear-gradient(270deg, rgba(0, 0, 0, 0.45), transparent); }
+  }
   @media (min-width: 900px) {
     .hero { margin: 0; border-radius: 18px; overflow: hidden; }
     .slide { aspect-ratio: auto; height: clamp(340px, 38vw, 460px); max-height: none; }
@@ -206,7 +218,7 @@
 <header>
   <div class="inner bar">
     <h1 class="logo">이번엔 꼭 <b>보자</b></h1>
-    <small class="updated">갱신 11.29 01:52</small>
+    <small class="updated">갱신 11.29 02:05</small>
     <label for="menu-open" class="menu-btn" title="보기 설정"><span></span><span></span><span></span></label>
     <nav class="tabs" aria-label="메뉴">
       <label for="tab-home">홈</label>
@@ -682,8 +694,16 @@
       mark();
     }, { passive: true });
     ["pointerdown", "touchstart", "wheel", "focusin"].forEach((name) => track.addEventListener(name, pause, { passive: true }));
+    // 양쪽 끝을 누르면 이전·다음 장면으로 넘김(마우스를 올리면 화살표가 보임)
+    [["prev", "이전 추천 영화", "‹", -1], ["next", "다음 추천 영화", "›", 1]].forEach(([name, label, arrow, step]) => {
+      const button = element("button", `hero-nav ${name}`);
+      button.type = "button";
+      button.setAttribute("aria-label", label);
+      button.append(element("span", "", arrow));
+      button.addEventListener("click", () => { pause(); go(index + step); });
+      track.parentElement.append(button);
+    });
     mark();
-    // 움직임을 줄이는 설정이면 저절로 넘기지 않음
     setInterval(() => {
       // 움직임 줄이기 설정이면 미끄러지지 않고 바로 바뀌게 함(go 안에서 처리)
       if (document.hidden || Date.now() < pausedUntil) return;
